@@ -1,3 +1,4 @@
+
 const DataTypes=require("sequelize");
 const sequelize=require("../config/db");
 const User =require("../models/User");
@@ -53,20 +54,7 @@ const Staff = sequelize.define("Staff", {
         type:DataTypes.STRING,
     
         unique:true
-    },
-    faceTemplateEncrypted: {
-        type: DataTypes.TEXT("long"),
-        allowNull: true,
-    },
-    faceEnrollmentStatus: {
-        type: DataTypes.ENUM("not_enrolled", "enrolled"),
-        allowNull: false,
-        defaultValue: "not_enrolled",
-    },
-    faceEnrolledAt: {
-        type: DataTypes.DATE,
-        allowNull: true,
-    },
+    }
 });
 
 User.hasOne(Staff);
