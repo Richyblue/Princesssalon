@@ -1,3 +1,4 @@
+const sequelize = require("../config/db");
 const {
     createAutomaticPenalty,
 } = require("./staffPenaltyService");
@@ -11,6 +12,7 @@ const {
     getCurrentMinutes,
     timeToMinutes,
   } = require("../utils/businessHours");
+const { Sequelize } = require("sequelize");
 
 /*
 ======================================================
