@@ -237,39 +237,69 @@ const dashboardService = async () => {
     ==========================
     */
 
-    const topStaff = await Commission.findAll({
+    
+/*
+==========================
+TOP STAFF
+==========================
+*/
+
+// First: calculate commission totals without joining Staff or User.
+const topStaffCommissions = await Commission.findAll({
+    where: {
+        status: "pending",
+    },
+
+    attributes: [
+        "StaffId",
+        [fn("SUM", col("commissionAmount")), "totalCommission"]
+    ],
+
+    group: ["StaffId"],
+
+    order: [
+        [literal("totalCommission"), "DESC"]
+    ],
+
+    limit: 5,
+
+    raw: true
+});
+
+// Second: retrieve staff details separately.
+const topStaffIds = topStaffCommissions
+    .map(item => item.StaffId)
+    .filter(id => id !== null && id !== undefined);
+
+const staffRecords = topStaffIds.length
+    ? await Staff.findAll({
         where: {
-            status: "pending",
-          },
-
-        attributes:[
-            "StaffId",
-            [fn("SUM",col("commissionAmount")),"totalCommission"]
-        ],
-
-        group:["StaffId"],
-
-        order:[
-            [literal("totalCommission"),"DESC"]
-        ],
-
-        limit:5,
-
-        include:[
+            id: {
+                [Op.in]: topStaffIds
+            }
+        },
+        include: [
             {
-                model:Staff,
-                include:[
-                    {
-                        model:User,
-                        attributes:[
-                            "fullname"
-                        ]
-                    }
-                ]
+                model: User,
+                attributes: ["fullname"]
             }
         ]
+    })
+    : [];
 
-    });
+// Third: combine the commission totals with staff details.
+const staffMap = new Map(
+    staffRecords.map(staff => [
+        String(staff.id),
+        staff
+    ])
+);
+
+const topStaff = topStaffCommissions.map(item => ({
+    StaffId: item.StaffId,
+    totalCommission: Number(item.totalCommission || 0),
+    Staff: staffMap.get(String(item.StaffId)) || null
+}));
 
     /*
     ==========================

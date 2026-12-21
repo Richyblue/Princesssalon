@@ -43,13 +43,23 @@ const normalizeQRCode = (qrCode) => {
     return qrCode.trim();
 };
 
+
 const getStaffByQRCode = async (qrCode) => {
     const normalizedQRCode = normalizeQRCode(qrCode);
 
+    // Case-insensitive and whitespace-tolerant lookup.
     const staff = await Staff.findOne({
-        where: {
-            qrCode: normalizedQRCode,
-        },
+        where: Sequelize.where(
+            Sequelize.fn(
+                "LOWER",
+                Sequelize.fn(
+                    "TRIM",
+                    Sequelize.col("qrCode")
+                )
+            ),
+            normalizedQRCode.toLowerCase()
+        ),
+
         include: [
             {
                 model: User,
@@ -75,6 +85,7 @@ const getStaffByQRCode = async (qrCode) => {
 
     return staff;
 };
+
 
 const formatStaff = (staff) => {
     return {
