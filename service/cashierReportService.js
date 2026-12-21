@@ -14,6 +14,23 @@ const cashierReportService = async (where = {}) => {
     const sales = await Sale.findAll({
 
         where,
+
+        // The My Sales screen only needs summary fields. Selecting
+        // these columns avoids transferring full Sale rows.
+        attributes: [
+            "id",
+            "receiptNumber",
+            "totalAmount",
+            "paymentMethod",
+            "approvalStatus",
+            "saleType",
+            "CardNumber",
+            "StandTag",
+            "CustomerId",
+            "RecordedById",
+            "ServiceProviderId",
+            "createdAt",
+        ],
     
         include: [
     
@@ -54,21 +71,16 @@ const cashierReportService = async (where = {}) => {
             {
                 model: SaleItem,
                 as: "SaleItems",
-    
-                include: [
-    
-                    {
-                        model: Product,
-                        required: false,
-                    },
-    
-                    {
-                        model: Service,
-                        required: false,
-                    },
-    
+                attributes: [
+                    "id",
+                    "SaleId",
+                    "quantity",
+                    "subtotal",
+                    "itemType",
                 ],
-    
+                // Sale items are loaded in a separate query to prevent
+                // row multiplication with customer/provider joins.
+                separate: true,
                 required: false,
             },
     
@@ -118,6 +130,8 @@ if (where.createdAt) {
 const returns = await SalesReturn.findAll({
 
     where: returnWhere,
+
+    attributes: ["id", "SaleId", "totalRefund", "createdAt"],
 
     include: [
         {
