@@ -15,6 +15,13 @@ const ServiceCommission = require("../models/ServiceCommission");
 const LoyaltyCard = require("../models/loyaltyCard");
 const LoyaltyTransaction = require("../models/loyaltyTransaction");
 
+const getLagosDate = () => new Intl.DateTimeFormat("en-CA", {
+  timeZone: "Africa/Lagos",
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+}).format(new Date());
+
 exports.createPOSSale = async (req, res) => {
   const transaction = await sequelize.transaction();
 
@@ -44,6 +51,7 @@ exports.createPOSSale = async (req, res) => {
     // ==========================================
 
     if (!items || !Array.isArray(items) || items.length === 0) {
+      await transaction.rollback();
       return res.status(400).json({
         success: false,
         message: "No items selected",
@@ -60,6 +68,7 @@ exports.createPOSSale = async (req, res) => {
     ];
 
     if (!allowedServiceTypes.includes(serviceType)) {
+      await transaction.rollback();
       return res.status(400).json({
         success: false,
         message: "Invalid service type",
@@ -74,6 +83,7 @@ exports.createPOSSale = async (req, res) => {
       serviceType === "home_service" &&
       !serviceProviderId
     ) {
+      await transaction.rollback();
       return res.status(400).json({
         success: false,
         message:
@@ -183,7 +193,7 @@ exports.createPOSSale = async (req, res) => {
         totalAmount: 0,
 
         approvalStatus: "approved",
-        transactionDate: req.manualTransactionDate || new Date().toISOString().slice(0, 10),
+        transactionDate: req.manualTransactionDate || getLagosDate(),
         sourceManualSaleId: req.manualSaleId || null,
       },
       {
@@ -737,7 +747,9 @@ exports.createPOSSale = async (req, res) => {
     // ROLLBACK TRANSACTION
     // ==========================================
 
-    await transaction.rollback();
+    if (!transaction.finished) {
+      await transaction.rollback();
+    }
 
     console.error(
       "CREATE POS SALE ERROR:",

@@ -49,7 +49,7 @@ const calculateReport = async (where = {}) => {
           },
         ],
   
-        order: [["createdAt", "DESC"]],
+        order: [["transactionDate", "DESC"], ["createdAt", "DESC"]],
       });
   
       //------------------------------------------
@@ -60,8 +60,8 @@ const calculateReport = async (where = {}) => {
         status: "approved",
       };
   
-      if (where.createdAt) {
-        returnWhere.createdAt = where.createdAt;
+      if (where.transactionDate) {
+        returnWhere.createdAt = where.transactionDate;
       }
   
       const returns = await SalesReturn.findAll({

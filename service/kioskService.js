@@ -54,13 +54,16 @@ const getStaffByQRCode = async (qrCode) => {
     });
     // Legacy QR records may contain surrounding whitespace or inconsistent casing.
     if (!staff) {
-        const candidates = await Staff.findAll({
-            attributes: ["id", "qrCode", "position", "UserId"],
+        // Use a database-side normalized comparison for older QR values that
+        // contain spaces or inconsistent casing. This avoids a capped 5,000-row
+        // scan and works with the existing Staff.qrCode column.
+        staff = await Staff.findOne({
+            where: sequelize.where(
+                sequelize.fn("LOWER", sequelize.fn("TRIM", sequelize.col("qrCode"))),
+                normalizedQRCode.toLowerCase()
+            ),
             include: [{ model: User, attributes: ["id", "fullname", "email", "isActive"] }],
-            limit: 5000,
         });
-        const target = normalizedQRCode.toLowerCase();
-        staff = candidates.find(item => String(item.qrCode || "").trim().toLowerCase() === target) || null;
     }
     if (!staff) {
         console.warn("KIOSK QR LOOKUP: no staff record matched scanned token", { tokenLength: normalizedQRCode.length, prefix: normalizedQRCode.slice(0, 3) });
