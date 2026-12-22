@@ -183,6 +183,8 @@ exports.createPOSSale = async (req, res) => {
         totalAmount: 0,
 
         approvalStatus: "approved",
+        transactionDate: req.manualTransactionDate || new Date().toISOString().slice(0, 10),
+        sourceManualSaleId: req.manualSaleId || null,
       },
       {
         transaction,
@@ -655,7 +657,7 @@ exports.createPOSSale = async (req, res) => {
                   commissionItem.commissionAmount,
 
                 commissionDate:
-                  new Date(),
+                  req.manualTransactionDate ? new Date(`${req.manualTransactionDate}T12:00:00`) : new Date(),
 
                 status: "pending",
               },

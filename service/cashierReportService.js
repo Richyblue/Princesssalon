@@ -30,6 +30,7 @@ const cashierReportService = async (where = {}) => {
             "RecordedById",
             "ServiceProviderId",
             "createdAt",
+            "transactionDate",
         ],
     
         include: [
@@ -86,7 +87,7 @@ const cashierReportService = async (where = {}) => {
     
         ],
     
-        order: [["createdAt", "DESC"]],
+        order: [["transactionDate", "DESC"], ["createdAt", "DESC"]],
     
     });
     /*
@@ -123,8 +124,18 @@ const returnWhere = {
     status: "approved",
 };
 
-if (where.createdAt) {
-    returnWhere.createdAt = where.createdAt;
+if (where.transactionDate) {
+    // Convert DATEONLY report bounds to full-day timestamps for recorded refund dates.
+    const filter = where.transactionDate;
+    if (filter[Op.eq]) {
+        const day = filter[Op.eq];
+        returnWhere.createdAt = { [Op.between]: [new Date(`${day}T00:00:00`), new Date(`${day}T23:59:59.999`)] };
+    } else if (filter[Op.between]) {
+        const [from, to] = filter[Op.between];
+        returnWhere.createdAt = { [Op.between]: [new Date(`${from}T00:00:00`), new Date(`${to}T23:59:59.999`)] };
+    } else if (filter[Op.gte]) {
+        returnWhere.createdAt = { [Op.gte]: new Date(`${filter[Op.gte]}T00:00:00`) };
+    }
 }
 
 const returns = await SalesReturn.findAll({

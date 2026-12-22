@@ -10,6 +10,8 @@ const Customer = require("../models/Customer")
 const Staff = require("../models/Staff")
 const User = require("../models/User")
 
+const localDate = (date = new Date()) => date.toLocaleDateString("en-CA", { timeZone: "Africa/Lagos" });
+
 exports.getSalesReport = async (req, res) => {
   try {
 
@@ -27,13 +29,13 @@ exports.getSalesReport = async (req, res) => {
 
     if (startDate && endDate) {
 
-      where.createdAt = {
+      where.transactionDate = {
 
         [Op.between]: [
 
-          new Date(startDate),
+          startDate,
 
-          new Date(`${endDate}T23:59:59`),
+          endDate,
 
         ],
 
@@ -102,51 +104,26 @@ exports.mySalesReport = async (req, res) => {
     const now = new Date();
 
     if (period === "today") {
-      const start = new Date();
-      start.setHours(0, 0, 0, 0);
-
-      const end = new Date();
-      end.setHours(23, 59, 59, 999);
-
-      where.createdAt = {
-        [Op.between]: [start, end],
-      };
+      const today = localDate();
+      where.transactionDate = { [Op.eq]: today };
     }
 
     if (period === "yesterday") {
-      const start = new Date();
-      start.setDate(start.getDate() - 1);
-      start.setHours(0, 0, 0, 0);
-
-      const end = new Date();
-      end.setDate(end.getDate() - 1);
-      end.setHours(23, 59, 59, 999);
-
-      where.createdAt = {
-        [Op.between]: [start, end],
-      };
+      const yesterday = new Date();
+      yesterday.setDate(yesterday.getDate() - 1);
+      const date = localDate(yesterday);
+      where.transactionDate = { [Op.eq]: date };
     }
 
     if (period === "week") {
       const start = new Date();
       start.setDate(start.getDate() - 7);
-      start.setHours(0, 0, 0, 0);
-
-      where.createdAt = {
-        [Op.gte]: start,
-      };
+      where.transactionDate = { [Op.gte]: localDate(start) };
     }
 
     if (period === "month") {
-      const start = new Date(
-        now.getFullYear(),
-        now.getMonth(),
-        1
-      );
-
-      where.createdAt = {
-        [Op.gte]: start,
-      };
+      const start = new Date(now.getFullYear(), now.getMonth(), 1);
+      where.transactionDate = { [Op.gte]: localDate(start) };
     }
 
     if (
@@ -154,11 +131,8 @@ exports.mySalesReport = async (req, res) => {
       startDate &&
       endDate
     ) {
-      where.createdAt = {
-        [Op.between]: [
-          new Date(startDate),
-          new Date(`${endDate}T23:59:59`),
-        ],
+      where.transactionDate = {
+        [Op.between]: [startDate, endDate],
       };
     }
 
@@ -196,6 +170,7 @@ return res.status(200).json({
             sale.ServiceProvider?.User?.fullname || "-",
 
         createdAt: sale.createdAt,
+        transactionDate: sale.transactionDate,
 
     })),
 

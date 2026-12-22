@@ -13,6 +13,18 @@ const Sale = sequelize.define("Sale", {
         primaryKey: true
     },
 
+    transactionDate: {
+        type: DataTypes.DATEONLY,
+        allowNull: false,
+        defaultValue: DataTypes.NOW
+    },
+
+    sourceManualSaleId: {
+        type: DataTypes.BIGINT,
+        allowNull: true,
+        unique: true
+    },
+
     totalAmount: {
         type: DataTypes.DECIMAL(12,2),
         defaultValue: 0

@@ -777,7 +777,7 @@ const managementReportService = async (
             ],
 
             order: [
-                ["createdAt", "DESC"],
+                ["transactionDate", "DESC"],
             ],
         });
 
@@ -788,12 +788,18 @@ const managementReportService = async (
 
     const expenseWhere = {};
 
-    if (
-        where.createdAt
-    ) {
-
-        expenseWhere.createdAt =
-            where.createdAt;
+    if (where.transactionDate) {
+        // Keep expense reporting on its own recorded date while sales use transactionDate.
+        const filter = where.transactionDate;
+        if (filter[Op.eq]) {
+            const day = filter[Op.eq];
+            expenseWhere.createdAt = { [Op.between]: [new Date(`${day}T00:00:00`), new Date(`${day}T23:59:59.999`)] };
+        } else if (filter[Op.between]) {
+            const [from, to] = filter[Op.between];
+            expenseWhere.createdAt = { [Op.between]: [new Date(`${from}T00:00:00`), new Date(`${to}T23:59:59.999`)] };
+        } else if (filter[Op.gte]) {
+            expenseWhere.createdAt = { [Op.gte]: new Date(`${filter[Op.gte]}T00:00:00`) };
+        }
     }
 
     const expenses =
