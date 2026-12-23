@@ -7,7 +7,7 @@ const RenewalPayment = require('../models/RenewalPayment');
 const {
   getOrCreateSubscription,
   confirmAndApplyRenewal,
-} = require('../services/renewalService');
+} = require('../service/renewalService');
 
 const FRONTEND_URL = process.env.RENEWAL_FRONTEND_URL || 'https://posfrontend-4v9e.vercel.app';
 
