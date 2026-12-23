@@ -13,6 +13,9 @@ const requireStaffManagementPermission = require('../middlewares/requireStaffPer
  * Do not expose enrollment to an unauthenticated kiosk client.
  */
 
+/* Public read-only kiosk setting; enforcement remains server-side. */
+router.get("/settings/face-verification", kioskController.getFaceVerificationSetting);
+
 /* New biometric endpoints */
 router.post(
     "/face/enroll",

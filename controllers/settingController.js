@@ -45,6 +45,7 @@ const DEFAULT_SETTINGS = {
     movementTrackingEnabled: true,
     requireReasonForMovement: true,
     qrAttendanceEnabled: true,
+    faceVerificationEnabled: true,
 
     /*
     General penalty settings
@@ -679,6 +680,13 @@ exports.updateSettings = async (req, res) => {
                     body.qrAttendanceEnabled,
                     "QR attendance enabled"
                 );
+        }
+
+        if (hasValue(body.faceVerificationEnabled)) {
+            settings.faceVerificationEnabled = parseBoolean(
+                body.faceVerificationEnabled,
+                "Facial verification enabled"
+            );
         }
 
         /*

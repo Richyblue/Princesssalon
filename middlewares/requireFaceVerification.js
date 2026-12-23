@@ -1,12 +1,25 @@
 const faceBiometricService = require("../service/faceBiometricService");
+const CompanySettings = require("../models/CompanySettings");
 
 /*
- * Add this middleware before the original attendance controller handlers.
- * It consumes a short-lived, one-time token created by successful face
- * verification. It does not call or modify kioskService.
+ * Enforces the owner-controlled facial verification setting on the server.
+ * Verification remains enabled by default for existing installations.
  */
 module.exports = async (req, res, next) => {
     try {
+        const settings = await CompanySettings.findOne({
+            attributes: ["faceVerificationEnabled"],
+        });
+
+        // Fail closed if settings cannot be read or are not yet configured.
+        const faceVerificationEnabled = settings
+            ? settings.faceVerificationEnabled !== false
+            : true;
+
+        if (!faceVerificationEnabled) {
+            return next();
+        }
+
         await faceBiometricService.consumeToken({
             token: req.body?.verificationToken,
             qrCode: req.body?.qrCode,

@@ -31,6 +31,7 @@ const staffPenaltyRoutes = require("./routers/staffPenaltyRoutes");
 const salesRouter=require("./routers/saleRoute");
 const serviceCommissionRoutes = require('./routers/serviceCommissionRoutes')
 const manualSalesRoutes = require("./routers/manualSalesRoutes");
+const renewalRoutes = require("./routers/renewalRoutes");
 //const retryPrintJobs =require('./service/retryPrintJobs');
 //const syncOfflineSales =require('./service/syncOfflineSales');
 
@@ -137,6 +138,7 @@ app.use("/api/staff-penalties",staffPenaltyRoutes);
 app.use("/api/v1/", salesRouter);
 app.use('/api/v1/service-commissions',serviceCommissionRoutes);
 app.use('/api/v1/', manualSalesRoutes);
+app.use('/api/v1/', renewalRoutes);
 
 // Start the absence background job
 require("./jobs/absenceJob");

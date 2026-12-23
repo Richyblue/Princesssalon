@@ -167,6 +167,13 @@ const CompanySettings = sequelize.define("CompanySettings", {
         defaultValue: true
     },
 
+    // Require biometric face verification before kiosk attendance actions.
+    faceVerificationEnabled: {
+        type: DataTypes.BOOLEAN,
+        allowNull: false,
+        defaultValue: true
+    },
+
     // ===============================
 // PENALTY SETTINGS
 // ===============================

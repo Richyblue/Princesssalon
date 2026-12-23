@@ -1,3 +1,4 @@
+const CompanySettings = require("../models/CompanySettings");
 const kioskService = require("../service/kioskService");
 
 /*
@@ -289,5 +290,33 @@ exports.clockOut = async (req, res) => {
             error,
             "CLOCK OUT"
         );
+    }
+};
+
+/*
+======================================================
+PUBLIC KIOSK FACE-VERIFICATION CONFIGURATION
+======================================================
+Only exposes the single kiosk setting needed by the public attendance screen.
+The attendance middleware independently enforces the same setting.
+*/
+exports.getFaceVerificationSetting = async (req, res) => {
+    try {
+        const settings = await CompanySettings.findOne({
+            attributes: ["faceVerificationEnabled"],
+        });
+
+        return res.status(200).json({
+            success: true,
+            faceVerificationEnabled: settings
+                ? settings.faceVerificationEnabled !== false
+                : true,
+        });
+    } catch (error) {
+        console.error("GET KIOSK FACE SETTING ERROR:", error);
+        return res.status(500).json({
+            success: false,
+            message: "Unable to load kiosk verification settings.",
+        });
     }
 };
