@@ -85,7 +85,7 @@ exports.createCheckout = async (req, res) => {
       tx_ref: txRef,
       amount: expectedTotal,
       currency: subscription.currency,
-      redirect_url: `${process.env.RENEWAL_BACKEND_URL.replace(/\\/$/, '')}/api/v1/renewal/callback`,
+      redirect_url: `${process.env.RENEWAL_BACKEND_URL}/api/v1/renewal/callback`,
       customer: { email: customerEmail, name: customerName },
       customizations: {
         title: 'Princess Salon POS Renewal',
